@@ -1,15 +1,18 @@
 package tn.esprit.tic.ssa.autoloc.service;
 
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.tic.ssa.autoloc.domain.Employe;
 import tn.esprit.tic.ssa.autoloc.repository.EmployeRepository;
+
 import java.util.List;
 
 @Service
 @AllArgsConstructor
 public class EmployeService implements IEmployeService {
 
+    @Autowired
     private final EmployeRepository repository;
 
     @Override

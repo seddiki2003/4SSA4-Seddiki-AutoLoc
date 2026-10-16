@@ -1,15 +1,18 @@
 package tn.esprit.tic.ssa.autoloc.service;
 
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.tic.ssa.autoloc.domain.Maintenance;
 import tn.esprit.tic.ssa.autoloc.repository.MaintenanceRepository;
+
 import java.util.List;
 
 @Service
 @AllArgsConstructor
 public class MaintenanceService implements IMaintenanceService {
 
+    @Autowired
     private final MaintenanceRepository repository;
 
     @Override

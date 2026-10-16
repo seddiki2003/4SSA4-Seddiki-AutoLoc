@@ -1,15 +1,18 @@
 package tn.esprit.tic.ssa.autoloc.service;
 
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.tic.ssa.autoloc.domain.Reservation;
 import tn.esprit.tic.ssa.autoloc.repository.ReservationRepository;
+
 import java.util.List;
 
 @Service
 @AllArgsConstructor
 public class ReservationService implements IReservationService {
 
+    @Autowired
     private final ReservationRepository repository;
 
     @Override

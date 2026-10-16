@@ -9,4 +9,24 @@ public interface IAgenceService {
     Agence update(Agence entity);
     Agence retrieve(Long id);
     void remove(Long id);
+
+    default List<Agence> retrieveAllAgences() {
+        return retrieveAll();
+    }
+
+    default Agence addAgence(Agence entity) {
+        return add(entity);
+    }
+
+    default Agence updateAgence(Agence entity) {
+        return update(entity);
+    }
+
+    default Agence retrieveAgence(Long id) {
+        return retrieve(id);
+    }
+
+    default void removeAgence(Long id) {
+        remove(id);
+    }
 }

@@ -9,4 +9,24 @@ public interface IReservationService {
     Reservation update(Reservation entity);
     Reservation retrieve(Long id);
     void remove(Long id);
+
+    default List<Reservation> retrieveAllReservations() {
+        return retrieveAll();
+    }
+
+    default Reservation addReservation(Reservation entity) {
+        return add(entity);
+    }
+
+    default Reservation updateReservation(Reservation entity) {
+        return update(entity);
+    }
+
+    default Reservation retrieveReservation(Long id) {
+        return retrieve(id);
+    }
+
+    default void removeReservation(Long id) {
+        remove(id);
+    }
 }

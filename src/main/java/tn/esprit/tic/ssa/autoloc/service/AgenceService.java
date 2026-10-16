@@ -1,15 +1,18 @@
 package tn.esprit.tic.ssa.autoloc.service;
 
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.tic.ssa.autoloc.domain.Agence;
 import tn.esprit.tic.ssa.autoloc.repository.AgenceRepository;
+
 import java.util.List;
 
 @Service
 @AllArgsConstructor
 public class AgenceService implements IAgenceService {
 
+    @Autowired
     private final AgenceRepository repository;
 
     @Override

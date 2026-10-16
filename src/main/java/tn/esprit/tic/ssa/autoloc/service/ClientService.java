@@ -1,9 +1,10 @@
 package tn.esprit.tic.ssa.autoloc.service;
 
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.tic.ssa.autoloc.domain.Client;
-import tn.esprit.tic.ssa.autoloc.repository.clientrepsitory;
+import tn.esprit.tic.ssa.autoloc.repository.ClientRepository;
 
 import java.util.List;
 
@@ -11,7 +12,8 @@ import java.util.List;
 @AllArgsConstructor
 public class ClientService implements IClientService {
 
-    private final clientrepsitory clientRepository;
+    @Autowired
+    private final ClientRepository clientRepository;
 
     @Override
     public List<Client> retrieveAllClients() {

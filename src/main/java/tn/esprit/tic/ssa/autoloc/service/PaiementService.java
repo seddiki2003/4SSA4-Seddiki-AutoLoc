@@ -1,15 +1,18 @@
 package tn.esprit.tic.ssa.autoloc.service;
 
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.tic.ssa.autoloc.domain.Paiement;
 import tn.esprit.tic.ssa.autoloc.repository.PaiementRepository;
+
 import java.util.List;
 
 @Service
 @AllArgsConstructor
 public class PaiementService implements IPaiementService {
 
+    @Autowired
     private final PaiementRepository repository;
 
     @Override

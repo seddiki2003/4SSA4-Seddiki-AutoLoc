@@ -1,15 +1,18 @@
 package tn.esprit.tic.ssa.autoloc.service;
 
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tn.esprit.tic.ssa.autoloc.domain.Vehicule;
 import tn.esprit.tic.ssa.autoloc.repository.VehiculeRepository;
+
 import java.util.List;
 
 @Service
 @AllArgsConstructor
 public class VehiculeService implements IVehiculeService {
 
+    @Autowired
     private final VehiculeRepository repository;
 
     @Override

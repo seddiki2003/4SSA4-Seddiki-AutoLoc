@@ -1,8 +1,7 @@
 package tn.esprit.tic.ssa.autoloc.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.repository.CrudRepository;
-import tn.esprit.tic.ssa.autoloc.domain.Client;
+import org.springframework.stereotype.Repository;
 
-public interface clientrepsitory extends JpaRepository<Client,Long> {
+@Repository
+public interface clientrepsitory extends ClientRepository {
 }
