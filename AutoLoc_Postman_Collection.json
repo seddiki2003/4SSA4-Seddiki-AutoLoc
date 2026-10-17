@@ -1,0 +1,288 @@
+{
+  "info": {
+    "name": "AutoLoc API Collection",
+    "description": "Collection Postman pour valider les endpoints CRUD de Vehicule, Client et Agence pour le projet AutoLoc",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Client Endpoints",
+      "item": [
+        {
+          "name": "Ajouter un Client (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Ben Salah\",\n  \"prenom\": \"Med Amine\",\n  \"email\": \"med.amine@esprit.tn\",\n  \"telephone\": \"20123456\",\n  \"numPermis\": \"TN-998877\",\n  \"dateInscription\": \"2026-10-17\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/client/add-client",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["client", "add-client"]
+            }
+          }
+        },
+        {
+          "name": "Récupérer tous les Clients (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/client/retrieve-all-clients",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["client", "retrieve-all-clients"]
+            }
+          }
+        },
+        {
+          "name": "Récupérer un Client par ID (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/client/retrieve-client/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["client", "retrieve-client", "1"]
+            }
+          }
+        },
+        {
+          "name": "Mettre à jour un Client (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idClient\": 1,\n  \"nom\": \"Ben Salah\",\n  \"prenom\": \"Mohamed Amine\",\n  \"email\": \"med.amine@esprit.tn\",\n  \"telephone\": \"22334455\",\n  \"numPermis\": \"TN-998877\",\n  \"dateInscription\": \"2026-10-17\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/client/update-client",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["client", "update-client"]
+            }
+          }
+        },
+        {
+          "name": "Supprimer un Client (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/client/remove-client/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["client", "remove-client", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Vehicule Endpoints",
+      "item": [
+        {
+          "name": "Ajouter un Véhicule (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"immatriculation\": \"240-TN-5678\",\n  \"marque\": \"Volkswagen\",\n  \"modele\": \"Golf 8\",\n  \"annee\": 2023,\n  \"prixParJour\": 130.0,\n  \"categorie\": \"BERLINE\",\n  \"statut\": \"DISPONIBLE\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/vehicule/add-vehicule",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["vehicule", "add-vehicule"]
+            }
+          }
+        },
+        {
+          "name": "Récupérer tous les Véhicules (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/vehicule/retrieve-all-vehicules",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["vehicule", "retrieve-all-vehicules"]
+            }
+          }
+        },
+        {
+          "name": "Récupérer un Véhicule par ID (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/vehicule/retrieve-vehicule/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["vehicule", "retrieve-vehicule", "1"]
+            }
+          }
+        },
+        {
+          "name": "Mettre à jour un Véhicule (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idVehicule\": 1,\n  \"immatriculation\": \"240-TN-5678\",\n  \"marque\": \"Volkswagen\",\n  \"modele\": \"Golf 8 R-Line\",\n  \"annee\": 2024,\n  \"prixParJour\": 150.0,\n  \"categorie\": \"BERLINE\",\n  \"statut\": \"DISPONIBLE\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/vehicule/update-vehicule",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["vehicule", "update-vehicule"]
+            }
+          }
+        },
+        {
+          "name": "Supprimer un Véhicule (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/vehicule/remove-vehicule/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["vehicule", "remove-vehicule", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Agence Endpoints",
+      "item": [
+        {
+          "name": "Ajouter une Agence (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Agence Tunis Centre\",\n  \"adresse\": \"Avenue Habib Bourguiba, Tunis\",\n  \"telephone\": \"71000111\",\n  \"email\": \"contact@autoloc-tunis.tn\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/agence/add-agence",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["agence", "add-agence"]
+            }
+          }
+        },
+        {
+          "name": "Récupérer toutes les Agences (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/agence/retrieve-all-agences",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["agence", "retrieve-all-agences"]
+            }
+          }
+        },
+        {
+          "name": "Récupérer une Agence par ID (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/agence/retrieve-agence/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["agence", "retrieve-agence", "1"]
+            }
+          }
+        },
+        {
+          "name": "Mettre à jour une Agence (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idAgence\": 1,\n  \"nom\": \"Agence Tunis Centre Prestige\",\n  \"adresse\": \"Avenue Habib Bourguiba, Tunis\",\n  \"telephone\": \"71999999\",\n  \"email\": \"contact@autoloc-tunis.tn\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/agence/update-agence",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["agence", "update-agence"]
+            }
+          }
+        },
+        {
+          "name": "Supprimer une Agence (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/agence/remove-agence/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["agence", "remove-agence", "1"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
