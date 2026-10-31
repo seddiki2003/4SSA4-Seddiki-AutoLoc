@@ -1,18 +1,17 @@
 package tn.esprit.tic.ssa.autoloc.service;
 
-import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.tic.ssa.autoloc.domain.Contrat;
+import tn.esprit.tic.ssa.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.tic.ssa.autoloc.repository.ContratRepository;
 
 import java.util.List;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class ContratService implements IContratService {
 
-    @Autowired
     private final ContratRepository repository;
 
     @Override
@@ -32,11 +31,14 @@ public class ContratService implements IContratService {
 
     @Override
     public Contrat retrieve(Long id) {
-        return repository.findById(id).orElse(null);
+        return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Contrat", id));
     }
 
     @Override
     public void remove(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Contrat", id);
+        }
         repository.deleteById(id);
     }
 }

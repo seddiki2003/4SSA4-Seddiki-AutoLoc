@@ -1,18 +1,17 @@
 package tn.esprit.tic.ssa.autoloc.service;
 
-import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.tic.ssa.autoloc.domain.Paiement;
+import tn.esprit.tic.ssa.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.tic.ssa.autoloc.repository.PaiementRepository;
 
 import java.util.List;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class PaiementService implements IPaiementService {
 
-    @Autowired
     private final PaiementRepository repository;
 
     @Override
@@ -32,11 +31,14 @@ public class PaiementService implements IPaiementService {
 
     @Override
     public Paiement retrieve(Long id) {
-        return repository.findById(id).orElse(null);
+        return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Paiement", id));
     }
 
     @Override
     public void remove(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Paiement", id);
+        }
         repository.deleteById(id);
     }
 }

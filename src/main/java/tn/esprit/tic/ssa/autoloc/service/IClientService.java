@@ -1,33 +1,20 @@
 package tn.esprit.tic.ssa.autoloc.service;
 
-import tn.esprit.tic.ssa.autoloc.domain.Client;
+import tn.esprit.tic.ssa.autoloc.dto.ClientDTO;
+
 import java.util.List;
 
 public interface IClientService {
-    List<Client> retrieveAllClients();
-    Client addClient(Client c);
-    Client updateClient(Client c);
-    Client retrieveClient(Long idClient);
-    void removeClient(Long idClient);
-    List<Client> addClients(List<Client> clients);
 
-    default List<Client> retrieveAll() {
-        return retrieveAllClients();
-    }
+    List<ClientDTO> retrieveAll();
 
-    default Client add(Client entity) {
-        return addClient(entity);
-    }
+    ClientDTO retrieve(Long id);
 
-    default Client update(Client entity) {
-        return updateClient(entity);
-    }
+    ClientDTO add(ClientDTO dto);
 
-    default Client retrieve(Long id) {
-        return retrieveClient(id);
-    }
+    ClientDTO update(ClientDTO dto);
 
-    default void remove(Long id) {
-        removeClient(id);
-    }
+    void remove(Long id);
+
+    List<ClientDTO> addAll(List<ClientDTO> dtos);
 }

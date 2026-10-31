@@ -1,47 +1,78 @@
 package tn.esprit.tic.ssa.autoloc.service;
 
-import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.tic.ssa.autoloc.domain.Client;
+import tn.esprit.tic.ssa.autoloc.dto.ClientDTO;
+import tn.esprit.tic.ssa.autoloc.mapper.ClientMapper;
 import tn.esprit.tic.ssa.autoloc.repository.ClientRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Implémentation du service Client : travaille exclusivement avec des DTO
+ * (les entités JPA ne sortent jamais de la couche service).
+ */
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class ClientService implements IClientService {
 
-    @Autowired
+    private static final String RESSOURCE = "Client";
+
     private final ClientRepository clientRepository;
+    private final ClientMapper clientMapper;
 
     @Override
-    public List<Client> retrieveAllClients() {
-        return clientRepository.findAll();
+    public List<ClientDTO> retrieveAll() {
+        return clientRepository.findAll().stream().map(clientMapper::toDto).toList();
     }
 
     @Override
-    public Client addClient(Client c) {
-        return clientRepository.save(c);
+    public ClientDTO retrieve(Long id) {
+        return clientMapper.toDto(ServiceUtils.findOrThrow(clientRepository, id, RESSOURCE));
     }
 
     @Override
-    public Client updateClient(Client c) {
-        return clientRepository.save(c);
+    @Transactional
+    public ClientDTO add(ClientDTO dto) {
+        Client entity = clientMapper.toEntity(dto);
+        if (entity.getDateInscription() == null) {
+            entity.setDateInscription(LocalDate.now());
+        }
+        return clientMapper.toDto(clientRepository.save(entity));
     }
 
     @Override
-    public Client retrieveClient(Long idClient) {
-        return clientRepository.findById(idClient).orElse(null);
+    @Transactional
+    public ClientDTO update(ClientDTO dto) {
+        Long id = ServiceUtils.requireId(dto.idClient(), RESSOURCE);
+        Client entity = ServiceUtils.findOrThrow(clientRepository, id, RESSOURCE);
+        clientMapper.updateEntity(dto, entity);
+        return clientMapper.toDto(clientRepository.save(entity));
     }
 
     @Override
-    public void removeClient(Long idClient) {
-        clientRepository.deleteById(idClient);
+    @Transactional
+    public void remove(Long id) {
+        ServiceUtils.checkExists(clientRepository, id, RESSOURCE);
+        clientRepository.deleteById(id);
     }
 
     @Override
-    public List<Client> addClients(List<Client> clients) {
-        return clientRepository.saveAll(clients);
+    @Transactional
+    public List<ClientDTO> addAll(List<ClientDTO> dtos) {
+        List<Client> entities = dtos.stream()
+                .map(dto -> {
+                    Client entity = clientMapper.toEntity(dto);
+                    if (entity.getDateInscription() == null) {
+                        entity.setDateInscription(LocalDate.now());
+                    }
+                    return entity;
+                })
+                .toList();
+        return clientRepository.saveAll(entities).stream().map(clientMapper::toDto).toList();
     }
 }

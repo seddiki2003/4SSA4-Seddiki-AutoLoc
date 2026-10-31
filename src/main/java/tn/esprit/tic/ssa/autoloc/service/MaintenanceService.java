@@ -1,18 +1,17 @@
 package tn.esprit.tic.ssa.autoloc.service;
 
-import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.tic.ssa.autoloc.domain.Maintenance;
+import tn.esprit.tic.ssa.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.tic.ssa.autoloc.repository.MaintenanceRepository;
 
 import java.util.List;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class MaintenanceService implements IMaintenanceService {
 
-    @Autowired
     private final MaintenanceRepository repository;
 
     @Override
@@ -32,11 +31,14 @@ public class MaintenanceService implements IMaintenanceService {
 
     @Override
     public Maintenance retrieve(Long id) {
-        return repository.findById(id).orElse(null);
+        return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Maintenance", id));
     }
 
     @Override
     public void remove(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Maintenance", id);
+        }
         repository.deleteById(id);
     }
 }

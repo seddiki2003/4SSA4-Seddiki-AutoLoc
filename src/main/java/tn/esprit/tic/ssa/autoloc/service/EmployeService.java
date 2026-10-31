@@ -1,18 +1,17 @@
 package tn.esprit.tic.ssa.autoloc.service;
 
-import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.tic.ssa.autoloc.domain.Employe;
+import tn.esprit.tic.ssa.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.tic.ssa.autoloc.repository.EmployeRepository;
 
 import java.util.List;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class EmployeService implements IEmployeService {
 
-    @Autowired
     private final EmployeRepository repository;
 
     @Override
@@ -32,11 +31,14 @@ public class EmployeService implements IEmployeService {
 
     @Override
     public Employe retrieve(Long id) {
-        return repository.findById(id).orElse(null);
+        return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Employé", id));
     }
 
     @Override
     public void remove(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Employé", id);
+        }
         repository.deleteById(id);
     }
 }

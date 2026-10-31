@@ -4,27 +4,36 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.tic.ssa.autoloc.domain.Employe;
 import tn.esprit.tic.ssa.autoloc.service.IEmployeService;
 
 import java.util.List;
 
+import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.BAD_REQUEST;
+import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.BY_ID;
+import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.NOT_FOUND;
+import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.OK;
+
 @RestController
-@AllArgsConstructor
+@RequiredArgsConstructor
 @RequestMapping("/employe")
-@CrossOrigin("*")
 @Tag(name = "Employe Management", description = "Endpoints pour la gestion des employés (CRUD)")
 public class EmployeRestController {
 
-    @Autowired
     private final IEmployeService employeService;
 
     @Operation(summary = "Récupérer tous les employés", description = "Retourne la liste complète de tous les employés")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Liste des employés récupérée avec succès")
+    @ApiResponses({
+            @ApiResponse(responseCode = OK, description = "Liste des employés récupérée avec succès")
     })
     @GetMapping({"", "/", "/retrieve-all", "/retrieve-all-employes"})
     public List<Employe> retrieveAll() {
@@ -32,19 +41,19 @@ public class EmployeRestController {
     }
 
     @Operation(summary = "Récupérer un employé par son ID", description = "Recherche et retourne un employé spécifique selon son ID")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Employé trouvé avec succès"),
-            @ApiResponse(responseCode = "404", description = "Employé non trouvé pour l'ID spécifié")
+    @ApiResponses({
+            @ApiResponse(responseCode = OK, description = "Employé trouvé avec succès"),
+            @ApiResponse(responseCode = NOT_FOUND, description = "Employé non trouvé pour l'ID spécifié")
     })
-    @GetMapping({"/retrieve/{id}", "/retrieve-employe/{id}", "/{id}"})
+    @GetMapping({"/retrieve/{id}", "/retrieve-employe/{id}", BY_ID})
     public Employe retrieve(@PathVariable("id") Long id) {
         return employeService.retrieve(id);
     }
 
     @Operation(summary = "Ajouter un nouvel employé", description = "Crée et enregistre un nouvel employé")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Employé ajouté avec succès"),
-            @ApiResponse(responseCode = "400", description = "Données de l'employé invalides")
+    @ApiResponses({
+            @ApiResponse(responseCode = OK, description = "Employé ajouté avec succès"),
+            @ApiResponse(responseCode = BAD_REQUEST, description = "Données de l'employé invalides")
     })
     @PostMapping({"", "/", "/add", "/add-employe"})
     public Employe add(@RequestBody Employe entity) {
@@ -52,9 +61,9 @@ public class EmployeRestController {
     }
 
     @Operation(summary = "Mettre à jour un employé", description = "Modifie les informations d'un employé existant")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Employé mis à jour avec succès"),
-            @ApiResponse(responseCode = "404", description = "Employé non trouvé")
+    @ApiResponses({
+            @ApiResponse(responseCode = OK, description = "Employé mis à jour avec succès"),
+            @ApiResponse(responseCode = NOT_FOUND, description = "Employé non trouvé")
     })
     @PutMapping({"", "/", "/update", "/update-employe"})
     public Employe update(@RequestBody Employe entity) {
@@ -62,11 +71,11 @@ public class EmployeRestController {
     }
 
     @Operation(summary = "Supprimer un employé", description = "Supprime un employé selon son ID")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Employé supprimé avec succès"),
-            @ApiResponse(responseCode = "404", description = "Employé non trouvé")
+    @ApiResponses({
+            @ApiResponse(responseCode = OK, description = "Employé supprimé avec succès"),
+            @ApiResponse(responseCode = NOT_FOUND, description = "Employé non trouvé")
     })
-    @DeleteMapping({"/remove/{id}", "/remove-employe/{id}", "/{id}"})
+    @DeleteMapping({"/remove/{id}", "/remove-employe/{id}", BY_ID})
     public void remove(@PathVariable("id") Long id) {
         employeService.remove(id);
     }

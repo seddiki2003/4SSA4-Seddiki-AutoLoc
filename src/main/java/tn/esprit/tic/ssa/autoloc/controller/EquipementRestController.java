@@ -4,27 +4,36 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.tic.ssa.autoloc.domain.Equipement;
 import tn.esprit.tic.ssa.autoloc.service.IEquipementService;
 
 import java.util.List;
 
+import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.BAD_REQUEST;
+import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.BY_ID;
+import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.NOT_FOUND;
+import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.OK;
+
 @RestController
-@AllArgsConstructor
+@RequiredArgsConstructor
 @RequestMapping("/equipement")
-@CrossOrigin("*")
 @Tag(name = "Equipement Management", description = "Endpoints pour la gestion des équipements (CRUD)")
 public class EquipementRestController {
 
-    @Autowired
     private final IEquipementService equipementService;
 
     @Operation(summary = "Récupérer tous les équipements", description = "Retourne la liste complète de tous les équipements")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Liste des équipements récupérée avec succès")
+    @ApiResponses({
+            @ApiResponse(responseCode = OK, description = "Liste des équipements récupérée avec succès")
     })
     @GetMapping({"", "/", "/retrieve-all", "/retrieve-all-equipements"})
     public List<Equipement> retrieveAll() {
@@ -32,19 +41,19 @@ public class EquipementRestController {
     }
 
     @Operation(summary = "Récupérer un équipement par son ID", description = "Recherche et retourne un équipement spécifique selon son ID")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Équipement trouvé avec succès"),
-            @ApiResponse(responseCode = "404", description = "Équipement non trouvé pour l'ID spécifié")
+    @ApiResponses({
+            @ApiResponse(responseCode = OK, description = "Équipement trouvé avec succès"),
+            @ApiResponse(responseCode = NOT_FOUND, description = "Équipement non trouvé pour l'ID spécifié")
     })
-    @GetMapping({"/retrieve/{id}", "/retrieve-equipement/{id}", "/{id}"})
+    @GetMapping({"/retrieve/{id}", "/retrieve-equipement/{id}", BY_ID})
     public Equipement retrieve(@PathVariable("id") Long id) {
         return equipementService.retrieve(id);
     }
 
     @Operation(summary = "Ajouter un nouvel équipement", description = "Crée et enregistre un nouvel équipement")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Équipement ajouté avec succès"),
-            @ApiResponse(responseCode = "400", description = "Données de l'équipement invalides")
+    @ApiResponses({
+            @ApiResponse(responseCode = OK, description = "Équipement ajouté avec succès"),
+            @ApiResponse(responseCode = BAD_REQUEST, description = "Données de l'équipement invalides")
     })
     @PostMapping({"", "/", "/add", "/add-equipement"})
     public Equipement add(@RequestBody Equipement entity) {
@@ -52,9 +61,9 @@ public class EquipementRestController {
     }
 
     @Operation(summary = "Mettre à jour un équipement", description = "Modifie un équipement existant")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Équipement mis à jour avec succès"),
-            @ApiResponse(responseCode = "404", description = "Équipement non trouvé")
+    @ApiResponses({
+            @ApiResponse(responseCode = OK, description = "Équipement mis à jour avec succès"),
+            @ApiResponse(responseCode = NOT_FOUND, description = "Équipement non trouvé")
     })
     @PutMapping({"", "/", "/update", "/update-equipement"})
     public Equipement update(@RequestBody Equipement entity) {
@@ -62,11 +71,11 @@ public class EquipementRestController {
     }
 
     @Operation(summary = "Supprimer un équipement", description = "Supprime un équipement selon son ID")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Équipement supprimé avec succès"),
-            @ApiResponse(responseCode = "404", description = "Équipement non trouvé")
+    @ApiResponses({
+            @ApiResponse(responseCode = OK, description = "Équipement supprimé avec succès"),
+            @ApiResponse(responseCode = NOT_FOUND, description = "Équipement non trouvé")
     })
-    @DeleteMapping({"/remove/{id}", "/remove-equipement/{id}", "/{id}"})
+    @DeleteMapping({"/remove/{id}", "/remove-equipement/{id}", BY_ID})
     public void remove(@PathVariable("id") Long id) {
         equipementService.remove(id);
     }
