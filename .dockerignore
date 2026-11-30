@@ -1,0 +1,11 @@
+.git
+.idea
+.mvn
+src
+captures
+*.md
+*.json
+mvnw
+mvnw.cmd
+target/*
+!target/autoloc-0.0.1-SNAPSHOT.jar
