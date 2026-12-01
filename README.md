@@ -78,3 +78,8 @@ Documentation de l'API : `http://localhost:8080/swagger-ui.html`
 ├── Jenkinsfile           Definition du pipeline CI/CD
 └── AutoLoc_Postman_Collection.json
 ```
+
+### Webhook
+
+Un webhook GitHub (expose via ngrok) notifie Jenkins a chaque push :
+le pipeline demarre immediatement, sans attendre la scrutation SCM.
