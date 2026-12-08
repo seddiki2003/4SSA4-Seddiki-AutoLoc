@@ -7,6 +7,10 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -27,6 +31,9 @@ class ApiIntegrationTest {
             {"nom":"AutoLoc Ariana","ville":"Ariana","adresse":"5 Rue de la Liberte","telephone":"71000111"}
             """;
 
+    /** Extraction de l'id sans quantificateur enveloppant : evite le backtracking (sonar java:S8786). */
+    private static final Pattern ID_AGENCE = Pattern.compile("\"idAgence\":(\\d+)");
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -34,7 +41,9 @@ class ApiIntegrationTest {
     void clientEtVehiculeRetournentDesDto() throws Exception {
         String agence = mockMvc.perform(post("/agence").contentType(MediaType.APPLICATION_JSON).content(AGENCE_JSON))
                 .andReturn().getResponse().getContentAsString();
-        String idAgence = agence.replaceAll(".*\"idAgence\":(\\d+).*", "$1");
+        Matcher chercheurId = ID_AGENCE.matcher(agence);
+        assertThat(chercheurId.find()).isTrue();
+        String idAgence = chercheurId.group(1);
 
         mockMvc.perform(post("/vehicule/add-vehicule").contentType(MediaType.APPLICATION_JSON).content("""
                         {"immatriculation":"200 TU 1234","marque":"Peugeot","modele":"208","categorie":"CITADINE",
