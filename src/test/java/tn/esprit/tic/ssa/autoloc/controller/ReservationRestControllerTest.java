@@ -65,4 +65,23 @@ class ReservationRestControllerTest {
         assertThatThrownBy(() -> controller.update(dto))
                 .isInstanceOf(InvalidRequestException.class);
     }
+
+    @Test
+    @DisplayName("retrieveAll et retrieve : delegues au service")
+    void lecturesDeleguees() {
+        Reservation e = new Reservation();
+        when(reservationService.retrieveAll()).thenReturn(java.util.List.of(e));
+        when(reservationService.retrieve(1L)).thenReturn(e);
+
+        assertThat(controller.retrieveAll()).containsExactly(e);
+        assertThat(controller.retrieve(1L)).isSameAs(e);
+    }
+
+    @Test
+    @DisplayName("remove : delegue la suppression au service")
+    void removeDelegue() {
+        controller.remove(1L);
+
+        verify(reservationService).remove(1L);
+    }
 }

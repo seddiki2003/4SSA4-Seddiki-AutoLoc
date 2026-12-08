@@ -65,4 +65,23 @@ class PaiementRestControllerTest {
         assertThatThrownBy(() -> controller.update(dto))
                 .isInstanceOf(InvalidRequestException.class);
     }
+
+    @Test
+    @DisplayName("retrieveAll et retrieve : delegues au service")
+    void lecturesDeleguees() {
+        Paiement e = new Paiement();
+        when(paiementService.retrieveAll()).thenReturn(java.util.List.of(e));
+        when(paiementService.retrieve(1L)).thenReturn(e);
+
+        assertThat(controller.retrieveAll()).containsExactly(e);
+        assertThat(controller.retrieve(1L)).isSameAs(e);
+    }
+
+    @Test
+    @DisplayName("remove : delegue la suppression au service")
+    void removeDelegue() {
+        controller.remove(1L);
+
+        verify(paiementService).remove(1L);
+    }
 }

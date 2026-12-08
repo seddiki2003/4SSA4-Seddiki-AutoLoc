@@ -65,4 +65,23 @@ class AgenceRestControllerTest {
         assertThatThrownBy(() -> controller.update(dto))
                 .isInstanceOf(InvalidRequestException.class);
     }
+
+    @Test
+    @DisplayName("retrieveAll et retrieve : delegues au service")
+    void lecturesDeleguees() {
+        Agence e = new Agence();
+        when(agenceService.retrieveAll()).thenReturn(java.util.List.of(e));
+        when(agenceService.retrieve(1L)).thenReturn(e);
+
+        assertThat(controller.retrieveAll()).containsExactly(e);
+        assertThat(controller.retrieve(1L)).isSameAs(e);
+    }
+
+    @Test
+    @DisplayName("remove : delegue la suppression au service")
+    void removeDelegue() {
+        controller.remove(1L);
+
+        verify(agenceService).remove(1L);
+    }
 }
