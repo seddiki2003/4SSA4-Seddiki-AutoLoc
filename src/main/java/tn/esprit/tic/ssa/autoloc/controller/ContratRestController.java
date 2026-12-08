@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.tic.ssa.autoloc.domain.Contrat;
+import jakarta.validation.Valid;
+import tn.esprit.tic.ssa.autoloc.dto.ContratDTO;
+import tn.esprit.tic.ssa.autoloc.mapper.ContratMapper;
+import tn.esprit.tic.ssa.autoloc.exception.InvalidRequestException;
 import tn.esprit.tic.ssa.autoloc.service.IContratService;
 
 import java.util.List;
@@ -30,6 +34,7 @@ import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.OK;
 public class ContratRestController {
 
     private final IContratService contratService;
+    private final ContratMapper contratMapper;
 
     @Operation(summary = "Récupérer tous les contrats", description = "Retourne la liste complète de tous les contrats")
     @ApiResponses({
@@ -56,8 +61,8 @@ public class ContratRestController {
             @ApiResponse(responseCode = BAD_REQUEST, description = "Données du contrat invalides")
     })
     @PostMapping({"", "/", "/add", "/add-contrat"})
-    public Contrat add(@RequestBody Contrat entity) {
-        return contratService.add(entity);
+    public Contrat add(@Valid @RequestBody ContratDTO dto) {
+        return contratService.add(contratMapper.toEntity(dto));
     }
 
     @Operation(summary = "Mettre à jour un contrat", description = "Modifie un contrat existant")
@@ -66,7 +71,12 @@ public class ContratRestController {
             @ApiResponse(responseCode = NOT_FOUND, description = "Contrat non trouvé")
     })
     @PutMapping({"", "/", "/update", "/update-contrat"})
-    public Contrat update(@RequestBody Contrat entity) {
+    public Contrat update(@Valid @RequestBody ContratDTO dto) {
+        if (dto.idContrat() == null) {
+            throw new InvalidRequestException("L'identifiant est obligatoire pour la mise a jour");
+        }
+        Contrat entity = contratService.retrieve(dto.idContrat());
+        contratMapper.updateEntity(dto, entity);
         return contratService.update(entity);
     }
 

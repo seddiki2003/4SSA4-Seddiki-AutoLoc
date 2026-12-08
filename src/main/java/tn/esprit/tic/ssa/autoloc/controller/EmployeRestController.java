@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.tic.ssa.autoloc.domain.Employe;
+import jakarta.validation.Valid;
+import tn.esprit.tic.ssa.autoloc.dto.EmployeDTO;
+import tn.esprit.tic.ssa.autoloc.mapper.EmployeMapper;
+import tn.esprit.tic.ssa.autoloc.exception.InvalidRequestException;
 import tn.esprit.tic.ssa.autoloc.service.IEmployeService;
 
 import java.util.List;
@@ -30,6 +34,7 @@ import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.OK;
 public class EmployeRestController {
 
     private final IEmployeService employeService;
+    private final EmployeMapper employeMapper;
 
     @Operation(summary = "Récupérer tous les employés", description = "Retourne la liste complète de tous les employés")
     @ApiResponses({
@@ -56,8 +61,8 @@ public class EmployeRestController {
             @ApiResponse(responseCode = BAD_REQUEST, description = "Données de l'employé invalides")
     })
     @PostMapping({"", "/", "/add", "/add-employe"})
-    public Employe add(@RequestBody Employe entity) {
-        return employeService.add(entity);
+    public Employe add(@Valid @RequestBody EmployeDTO dto) {
+        return employeService.add(employeMapper.toEntity(dto));
     }
 
     @Operation(summary = "Mettre à jour un employé", description = "Modifie les informations d'un employé existant")
@@ -66,7 +71,12 @@ public class EmployeRestController {
             @ApiResponse(responseCode = NOT_FOUND, description = "Employé non trouvé")
     })
     @PutMapping({"", "/", "/update", "/update-employe"})
-    public Employe update(@RequestBody Employe entity) {
+    public Employe update(@Valid @RequestBody EmployeDTO dto) {
+        if (dto.idEmploye() == null) {
+            throw new InvalidRequestException("L'identifiant est obligatoire pour la mise a jour");
+        }
+        Employe entity = employeService.retrieve(dto.idEmploye());
+        employeMapper.updateEntity(dto, entity);
         return employeService.update(entity);
     }
 

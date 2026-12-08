@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.tic.ssa.autoloc.domain.Paiement;
+import jakarta.validation.Valid;
+import tn.esprit.tic.ssa.autoloc.dto.PaiementDTO;
+import tn.esprit.tic.ssa.autoloc.mapper.PaiementMapper;
+import tn.esprit.tic.ssa.autoloc.exception.InvalidRequestException;
 import tn.esprit.tic.ssa.autoloc.service.IPaiementService;
 
 import java.util.List;
@@ -30,6 +34,7 @@ import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.OK;
 public class PaiementRestController {
 
     private final IPaiementService paiementService;
+    private final PaiementMapper paiementMapper;
 
     @Operation(summary = "Récupérer tous les paiements", description = "Retourne la liste complète de tous les paiements enregistrés")
     @ApiResponses({
@@ -56,8 +61,8 @@ public class PaiementRestController {
             @ApiResponse(responseCode = BAD_REQUEST, description = "Données du paiement invalides")
     })
     @PostMapping({"", "/", "/add", "/add-paiement"})
-    public Paiement add(@RequestBody Paiement entity) {
-        return paiementService.add(entity);
+    public Paiement add(@Valid @RequestBody PaiementDTO dto) {
+        return paiementService.add(paiementMapper.toEntity(dto));
     }
 
     @Operation(summary = "Mettre à jour un paiement", description = "Modifie un paiement existant")
@@ -66,7 +71,12 @@ public class PaiementRestController {
             @ApiResponse(responseCode = NOT_FOUND, description = "Paiement non trouvé")
     })
     @PutMapping({"", "/", "/update", "/update-paiement"})
-    public Paiement update(@RequestBody Paiement entity) {
+    public Paiement update(@Valid @RequestBody PaiementDTO dto) {
+        if (dto.idPaiement() == null) {
+            throw new InvalidRequestException("L'identifiant est obligatoire pour la mise a jour");
+        }
+        Paiement entity = paiementService.retrieve(dto.idPaiement());
+        paiementMapper.updateEntity(dto, entity);
         return paiementService.update(entity);
     }
 

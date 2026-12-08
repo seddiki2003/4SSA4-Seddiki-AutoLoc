@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.tic.ssa.autoloc.domain.Maintenance;
+import jakarta.validation.Valid;
+import tn.esprit.tic.ssa.autoloc.dto.MaintenanceDTO;
+import tn.esprit.tic.ssa.autoloc.mapper.MaintenanceMapper;
+import tn.esprit.tic.ssa.autoloc.exception.InvalidRequestException;
 import tn.esprit.tic.ssa.autoloc.service.IMaintenanceService;
 
 import java.util.List;
@@ -30,6 +34,7 @@ import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.OK;
 public class MaintenanceRestController {
 
     private final IMaintenanceService maintenanceService;
+    private final MaintenanceMapper maintenanceMapper;
 
     @Operation(summary = "Récupérer toutes les maintenances", description = "Retourne la liste complète de toutes les opérations de maintenance")
     @ApiResponses({
@@ -56,8 +61,8 @@ public class MaintenanceRestController {
             @ApiResponse(responseCode = BAD_REQUEST, description = "Données de la maintenance invalides")
     })
     @PostMapping({"", "/", "/add", "/add-maintenance"})
-    public Maintenance add(@RequestBody Maintenance entity) {
-        return maintenanceService.add(entity);
+    public Maintenance add(@Valid @RequestBody MaintenanceDTO dto) {
+        return maintenanceService.add(maintenanceMapper.toEntity(dto));
     }
 
     @Operation(summary = "Mettre à jour une maintenance", description = "Modifie une opération de maintenance existante")
@@ -66,7 +71,12 @@ public class MaintenanceRestController {
             @ApiResponse(responseCode = NOT_FOUND, description = "Maintenance non trouvée")
     })
     @PutMapping({"", "/", "/update", "/update-maintenance"})
-    public Maintenance update(@RequestBody Maintenance entity) {
+    public Maintenance update(@Valid @RequestBody MaintenanceDTO dto) {
+        if (dto.idMaintenance() == null) {
+            throw new InvalidRequestException("L'identifiant est obligatoire pour la mise a jour");
+        }
+        Maintenance entity = maintenanceService.retrieve(dto.idMaintenance());
+        maintenanceMapper.updateEntity(dto, entity);
         return maintenanceService.update(entity);
     }
 

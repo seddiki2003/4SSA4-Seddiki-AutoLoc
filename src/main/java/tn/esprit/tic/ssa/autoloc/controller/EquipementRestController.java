@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.tic.ssa.autoloc.domain.Equipement;
+import jakarta.validation.Valid;
+import tn.esprit.tic.ssa.autoloc.dto.EquipementDTO;
+import tn.esprit.tic.ssa.autoloc.mapper.EquipementMapper;
+import tn.esprit.tic.ssa.autoloc.exception.InvalidRequestException;
 import tn.esprit.tic.ssa.autoloc.service.IEquipementService;
 
 import java.util.List;
@@ -30,6 +34,7 @@ import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.OK;
 public class EquipementRestController {
 
     private final IEquipementService equipementService;
+    private final EquipementMapper equipementMapper;
 
     @Operation(summary = "Récupérer tous les équipements", description = "Retourne la liste complète de tous les équipements")
     @ApiResponses({
@@ -56,8 +61,8 @@ public class EquipementRestController {
             @ApiResponse(responseCode = BAD_REQUEST, description = "Données de l'équipement invalides")
     })
     @PostMapping({"", "/", "/add", "/add-equipement"})
-    public Equipement add(@RequestBody Equipement entity) {
-        return equipementService.add(entity);
+    public Equipement add(@Valid @RequestBody EquipementDTO dto) {
+        return equipementService.add(equipementMapper.toEntity(dto));
     }
 
     @Operation(summary = "Mettre à jour un équipement", description = "Modifie un équipement existant")
@@ -66,7 +71,12 @@ public class EquipementRestController {
             @ApiResponse(responseCode = NOT_FOUND, description = "Équipement non trouvé")
     })
     @PutMapping({"", "/", "/update", "/update-equipement"})
-    public Equipement update(@RequestBody Equipement entity) {
+    public Equipement update(@Valid @RequestBody EquipementDTO dto) {
+        if (dto.idEquipement() == null) {
+            throw new InvalidRequestException("L'identifiant est obligatoire pour la mise a jour");
+        }
+        Equipement entity = equipementService.retrieve(dto.idEquipement());
+        equipementMapper.updateEntity(dto, entity);
         return equipementService.update(entity);
     }
 

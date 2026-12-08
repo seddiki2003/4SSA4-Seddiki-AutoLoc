@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.tic.ssa.autoloc.domain.Agence;
+import jakarta.validation.Valid;
+import tn.esprit.tic.ssa.autoloc.dto.AgenceDTO;
+import tn.esprit.tic.ssa.autoloc.mapper.AgenceMapper;
+import tn.esprit.tic.ssa.autoloc.exception.InvalidRequestException;
 import tn.esprit.tic.ssa.autoloc.service.IAgenceService;
 
 import java.util.List;
@@ -30,6 +34,7 @@ import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.OK;
 public class AgenceRestController {
 
     private final IAgenceService agenceService;
+    private final AgenceMapper agenceMapper;
 
     @Operation(summary = "Récupérer toutes les agences", description = "Retourne la liste complète de toutes les agences partenaires")
     @ApiResponses({
@@ -56,8 +61,8 @@ public class AgenceRestController {
             @ApiResponse(responseCode = BAD_REQUEST, description = "Données de l'agence invalides")
     })
     @PostMapping({"", "/", "/add", "/add-agence"})
-    public Agence add(@RequestBody Agence entity) {
-        return agenceService.add(entity);
+    public Agence add(@Valid @RequestBody AgenceDTO dto) {
+        return agenceService.add(agenceMapper.toEntity(dto));
     }
 
     @Operation(summary = "Mettre à jour une agence", description = "Modifie les informations d'une agence existante")
@@ -66,7 +71,12 @@ public class AgenceRestController {
             @ApiResponse(responseCode = NOT_FOUND, description = "Agence non trouvée")
     })
     @PutMapping({"", "/", "/update", "/update-agence"})
-    public Agence update(@RequestBody Agence entity) {
+    public Agence update(@Valid @RequestBody AgenceDTO dto) {
+        if (dto.idAgence() == null) {
+            throw new InvalidRequestException("L'identifiant est obligatoire pour la mise a jour");
+        }
+        Agence entity = agenceService.retrieve(dto.idAgence());
+        agenceMapper.updateEntity(dto, entity);
         return agenceService.update(entity);
     }
 

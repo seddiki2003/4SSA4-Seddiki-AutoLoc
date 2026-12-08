@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.tic.ssa.autoloc.domain.Reservation;
+import jakarta.validation.Valid;
+import tn.esprit.tic.ssa.autoloc.dto.ReservationDTO;
+import tn.esprit.tic.ssa.autoloc.mapper.ReservationMapper;
+import tn.esprit.tic.ssa.autoloc.exception.InvalidRequestException;
 import tn.esprit.tic.ssa.autoloc.service.IReservationService;
 
 import java.util.List;
@@ -30,6 +34,7 @@ import static tn.esprit.tic.ssa.autoloc.controller.ApiConstants.OK;
 public class ReservationRestController {
 
     private final IReservationService reservationService;
+    private final ReservationMapper reservationMapper;
 
     @Operation(summary = "Récupérer toutes les réservations", description = "Retourne la liste complète de toutes les réservations")
     @ApiResponses({
@@ -56,8 +61,8 @@ public class ReservationRestController {
             @ApiResponse(responseCode = BAD_REQUEST, description = "Données de la réservation invalides")
     })
     @PostMapping({"", "/", "/add", "/add-reservation"})
-    public Reservation add(@RequestBody Reservation entity) {
-        return reservationService.add(entity);
+    public Reservation add(@Valid @RequestBody ReservationDTO dto) {
+        return reservationService.add(reservationMapper.toEntity(dto));
     }
 
     @Operation(summary = "Mettre à jour une réservation", description = "Modifie une réservation existante")
@@ -66,7 +71,12 @@ public class ReservationRestController {
             @ApiResponse(responseCode = NOT_FOUND, description = "Réservation non trouvée")
     })
     @PutMapping({"", "/", "/update", "/update-reservation"})
-    public Reservation update(@RequestBody Reservation entity) {
+    public Reservation update(@Valid @RequestBody ReservationDTO dto) {
+        if (dto.idReservation() == null) {
+            throw new InvalidRequestException("L'identifiant est obligatoire pour la mise a jour");
+        }
+        Reservation entity = reservationService.retrieve(dto.idReservation());
+        reservationMapper.updateEntity(dto, entity);
         return reservationService.update(entity);
     }
 
