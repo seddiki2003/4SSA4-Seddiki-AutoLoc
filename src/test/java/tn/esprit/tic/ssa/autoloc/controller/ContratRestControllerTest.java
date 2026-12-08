@@ -1,0 +1,68 @@
+package tn.esprit.tic.ssa.autoloc.controller;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import tn.esprit.tic.ssa.autoloc.domain.Contrat;
+import tn.esprit.tic.ssa.autoloc.dto.ContratDTO;
+import tn.esprit.tic.ssa.autoloc.exception.InvalidRequestException;
+import tn.esprit.tic.ssa.autoloc.mapper.ContratMapper;
+import tn.esprit.tic.ssa.autoloc.service.IContratService;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * Tests unitaires de ContratRestController : le controleur n'accepte plus
+ * l'entite JPA mais un ContratDTO (rule sonar java:S4684).
+ */
+@ExtendWith(MockitoExtension.class)
+class ContratRestControllerTest {
+
+    @Mock
+    private IContratService contratService;
+
+    @Mock
+    private ContratMapper contratMapper;
+
+    @InjectMocks
+    private ContratRestController controller;
+
+    @Test
+    @DisplayName("add : convertit le dto en entite puis delegue au service")
+    void addConvertitLeDto() {
+        ContratDTO dto = new ContratDTO(null, null, null, false, null);
+        Contrat entity = new Contrat();
+        when(contratMapper.toEntity(dto)).thenReturn(entity);
+        when(contratService.add(entity)).thenReturn(entity);
+
+        assertThat(controller.add(dto)).isSameAs(entity);
+        verify(contratMapper).toEntity(dto);
+    }
+
+    @Test
+    @DisplayName("update : recharge l entite existante avant d appliquer le dto")
+    void updateRechargeLEntite() {
+        ContratDTO dto = new ContratDTO(1L, null, null, false, null);
+        Contrat existante = new Contrat();
+        when(contratService.retrieve(1L)).thenReturn(existante);
+        when(contratService.update(existante)).thenReturn(existante);
+
+        assertThat(controller.update(dto)).isSameAs(existante);
+        verify(contratMapper).updateEntity(dto, existante);
+    }
+
+    @Test
+    @DisplayName("update : un identifiant absent leve InvalidRequestException")
+    void updateSansIdentifiant() {
+        ContratDTO dto = new ContratDTO(null, null, null, false, null);
+
+        assertThatThrownBy(() -> controller.update(dto))
+                .isInstanceOf(InvalidRequestException.class);
+    }
+}
